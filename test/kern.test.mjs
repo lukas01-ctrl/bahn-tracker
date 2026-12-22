@@ -48,3 +48,25 @@ test('Datensatz: nur am Start erfasste Fahrten zählen nicht', () => {
   einspielenXml(f, p1(3, '<ar pt="2612221020" l="RB44" ppth="A|B"/><dp pt="2612221021" l="RB44" ppth="D"/>'), '3', null); assert.equal(w(f).bisZiel, true);
   assert.equal(w(basis()).bisZiel, true);
 });
+
+import { ohneDoppelte } from '../lib/kern.mjs';
+test('Beide Quellen: dieselbe Fahrt zählt einmal', () => {
+  const ds = (start, h) => ({ id: '-9-' + start, tag: '261222', nr: '27100', g: 'RB', l: 'RB44', von: '', nach: '', h });
+  const ob = [...basis().values()][0], alt = ds('2612221000', [{ n: 2, e: '2', ap: '2612221010', dp: '2612221011', r: 1 }]);
+  assert.deepEqual(ohneDoppelte([ob, alt]), [ob]); // OpenBoards gewinnt
+  assert.deepEqual(ohneDoppelte([alt]), [alt]);    // nur im Datensatz vorhanden: bleibt
+  const nacht = ds('2612222330', [{ n: 1, e: '1', dp: '2612222330', r: 1 }]);
+  assert.equal(ohneDoppelte([ob, alt, nacht]).length, 2); // gleiche Nummer, andere Tageszeit: eigene Fahrt
+  assert.equal(ohneDoppelte([ob, { ...alt, nr: '27101' }]).length, 2);
+  const laenger = ds('2612221000', [{ n: 5, e: '3', ap: '2612221045' }]);
+  assert.deepEqual(ohneDoppelte([ob, laenger]), [laenger]); // OpenBoards-Fassung am Rand abgeschnitten
+});
+test('Beide Quellen: Grund aus dem Datensatz bleibt erhalten', () => {
+  const f = new Map(); einspielen(f, tafel(D, e('1', '10:00', { ist: '10:02' })), D, S); einspielen(f, tafel(A, e('3', '10:20', { ist: '10:31' })), A, S);
+  const ob = [...f.values()][0], alt = { id: '-9-2612221000', tag: '261222', nr: '27100', g: 'RB', l: 'RB44', h: [{ n: 2, e: '2', ap: '2612221010', ag: [48] }] };
+  const r = ohneDoppelte([ob, alt]); assert.equal(r.length, 1); assert.deepEqual(bewerte(r[0], N, S).gr, [48]);
+  assert.ok(!ob.h.some(h => h.ag || h.dg)); // Archivdaten bleiben unverändert
+});
+test('Linienname ist in beiden Quellen gleich', () => {
+  const f = new Map(); einspielenXml(f, p1(1, '<dp pt="2612221000" l="40" ppth="C"/>'), '1', null); assert.equal(w(f).l, 'RB40');
+});
