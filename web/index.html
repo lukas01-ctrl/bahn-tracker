@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOB-Tracker</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <h1>Südostbayernbahn: Verspätungen und Ausfälle</h1>
+  <p id="stand" class="leise">Daten werden geladen …</p>
+</header>
+<nav class="filter" aria-label="Filter">
+  <fieldset id="zeitraum"><legend>Zeitraum</legend>
+    <label><input type="radio" name="z" value="0" checked><span>Heute</span></label>
+    <label><input type="radio" name="z" value="1"><span>Gestern</span></label>
+    <label><input type="radio" name="z" value="7"><span>7 Tage</span></label>
+    <label><input type="radio" name="z" value="30"><span>30 Tage</span></label>
+    <label><input type="radio" name="z" value="alle"><span>Alles</span></label>
+  </fieldset>
+  <label class="feld">Linie <select id="linie"><option value="">Alle Linien</option></select></label>
+  <label class="feld">Verspätet ab <select id="grenze"><option value="3">3 Min.</option><option value="6" selected>6 Min.</option><option value="15">15 Min.</option><option value="30">30 Min.</option></select></label>
+</nav>
+<main id="inhalt" hidden>
+  <section class="zahlen" id="zahlen" aria-label="Kennzahlen"></section>
+  <section>
+    <h2 id="verlauf-titel"></h2>
+    <div class="legende"><span><i class="q1"></i>verspätet</span><span><i class="q2"></i>ganz oder teilweise ausgefallen</span></div>
+    <div id="verlauf"></div>
+    <details><summary>Als Tabelle</summary><div class="rollen" id="verlauf-tab"></div></details>
+  </section>
+  <section>
+    <h2>Gemeldete Gründe</h2>
+    <p class="leise">Je Fahrt zählt der Grund, der am weitesten hinten im Laufweg gemeldet war. Gezählt werden nur verspätete und ausgefallene Fahrten.</p>
+    <div class="legende"><span><i class="q1"></i>verspätet</span><span><i class="q2"></i>ganz oder teilweise ausgefallen</span></div>
+    <div id="gruende"></div>
+  </section>
+  <div class="paar">
+    <section><h2>Linien</h2><div class="rollen" id="linien"></div></section>
+    <section><h2>Bahnhöfe mit den meisten Verspätungen</h2><p class="leise">Anteil der Halte ab 6 Min. Verspätung, unabhängig vom Filter „Verspätet ab“.</p><div class="rollen" id="bahnhoefe"></div></section>
+  </div>
+  <section>
+    <h2>Fahrten</h2>
+    <div class="filter innen">
+      <label class="feld">Anzeigen <select id="art"><option value="p">Verspätet oder ausgefallen</option><option value="v">Nur verspätet</option><option value="a">Nur ausgefallen</option><option value="">Alle Fahrten</option></select></label>
+      <label class="feld">Suche <input id="suche" type="search" placeholder="Zugnummer, Ort, Grund"></label>
+    </div>
+    <div class="rollen" id="fahrten"></div>
+    <button id="mehr" hidden>Weitere Fahrten zeigen</button>
+  </section>
+  <section>
+    <h2>Rohdaten</h2>
+    <p>Alle Fahrten als CSV, zum Öffnen in Excel oder Numbers:</p>
+    <ul id="csv" class="csv"></ul>
+  </section>
+  <section class="methode">
+    <h2>So wird gezählt</h2>
+    <ul>
+      <li>Die Verspätung einer Fahrt ist die am letzten Halt mit Messwert, in der Regel am Ziel.</li>
+      <li>Pünktlichkeit ist der Anteil der pünktlichen an allen vollständig gefahrenen Zügen mit Echtzeitdaten. Ausfälle stehen daneben und fließen nicht ein.</li>
+      <li>Eine Fahrt mit einzelnen ausgefallenen Halten zählt als Teilausfall, nicht zusätzlich als verspätet.</li>
+      <li>Ersatzbusse werden nicht gezählt. Züge, die schon vorab aus dem Fahrplan genommen wurden (etwa bei längeren Bauarbeiten), können fehlen.</li>
+      <li>Halte in Österreich liefert die Quelle nicht. Züge von und nach Salzburg werden nur bis Freilassing gemessen.</li>
+      <li>Fahrten erscheinen, sobald sie beendet sind.</li>
+    </ul>
+    <p class="leise">Datenquelle: Deutsche Bahn, OpenBoards API, CC BY 4.0. Eigene Auswertung, kein Angebot der Deutschen Bahn.</p>
+  </section>
+</main>
+<div id="tip" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
