@@ -1,0 +1,2 @@
+{ "name": "bahn-tracker", "private": true, "type": "module",
+  "scripts": { "sammeln": "node sammeln.mjs", "bauen": "node bauen.mjs", "test": "node --test" } }
