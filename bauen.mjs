@@ -1,6 +1,6 @@
 // Verdichtet daten/ zu kleinen Monatsdateien und legt die fertige Website nach site/.
 import { cpSync, rmSync, mkdirSync } from 'node:fs';
-import { bewerte } from './lib/kern.mjs';
+import { bewerte, ohneDoppelte } from './lib/kern.mjs';
 import { alleTage, ladeTag, json, schreibe, DATEN } from './lib/speicher.mjs';
 const ZIEL = process.env.SITE_ORDNER ?? 'site';
 const namen = json('lib/bahnhoefe.json'), gruende = { ...json('lib/gruende.json'), ...json(`${DATEN}/gruende.json`, {}) };
@@ -13,7 +13,7 @@ for (const tag of alleTage()) {
   const m = `20${tag.slice(0, 2)}-${tag.slice(2, 4)}`, datum = `${m}-${tag.slice(4)}`;
   if (!monate.has(m)) monate.set(m, { fahrten: [], halte: [], csv: ['Datum;Linie;Zug;Von;Nach;Planabfahrt;Status;Verspätung (min);Höchste Verspätung (min);Gemeldeter Grund'] });
   const ziel = monate.get(m), summe = new Map();
-  for (const roh of ladeTag(tag)) {
+  for (const roh of ohneDoppelte(ladeTag(tag))) {
     const f = bewerte(roh, namen, stand); if (!f || /SEV/.test(f.l)) continue;
     if (f.bisZiel) ziel.fahrten.push([datum, f.l, f.g + ' ' + f.nr, f.von, f.nach, f.ab, f.art, f.v, f.max, f.gr[0] ?? null]);
     const grund = f.gr.length ? gruende[f.gr[0]] ?? `Code ${f.gr[0]}` : '';
