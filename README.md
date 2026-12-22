@@ -6,7 +6,7 @@ Sammelt laufend Verspätungen, gemeldete Gründe und Ausfälle der Südostbayern
 
 Oben in `.github/workflows/sammeln.yml` steht, woher die Daten kommen:
 
-- `QUELLE: datensatz` (eingestellt): der offene Datensatz [deutsche-bahn-data](https://huggingface.co/datasets/piebro/deutsche-bahn-data). Kein Zugang nötig, Daten ab November 2025, etwa alle sechs Stunden ergänzt, mit Lücken.
+- `QUELLE: datensatz` (eingestellt): der offene Datensatz [deutsche-bahn-data](https://huggingface.co/datasets/piebro/deutsche-bahn-data). Kein Zugang nötig, Daten ab November 2025, etwa alle sechs Stunden ergänzt. **Enthält nur 41 von 113 SOB-Bahnhöfen**, Mühldorf zum Beispiel fehlt. Nur als Übergang gedacht.
 - `QUELLE: openboards`: die offizielle Schnittstelle der Bahn, reicht 30 Tage zurück. Braucht ein Abo im DB API Marketplace und die beiden Schlüssel aus Schritt 1 und 3. Für stündliche Abrufe dann auch `cron` auf `'23 * * * *'` ändern.
 
 ## Einrichten

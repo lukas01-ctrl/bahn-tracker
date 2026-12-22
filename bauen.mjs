@@ -14,10 +14,10 @@ for (const tag of alleTage()) {
   if (!monate.has(m)) monate.set(m, { fahrten: [], halte: [], csv: ['Datum;Linie;Zug;Von;Nach;Planabfahrt;Status;Verspätung (min);Höchste Verspätung (min);Gemeldeter Grund'] });
   const ziel = monate.get(m), summe = new Map();
   for (const roh of ladeTag(tag)) {
-    const f = bewerte(roh, namen, stand); if (!f) continue;
-    ziel.fahrten.push([datum, f.l, f.g + ' ' + f.nr, f.von, f.nach, f.ab, f.art, f.v, f.max, f.gr[0] ?? null]);
+    const f = bewerte(roh, namen, stand); if (!f || /SEV/.test(f.l)) continue;
+    if (f.bisZiel) ziel.fahrten.push([datum, f.l, f.g + ' ' + f.nr, f.von, f.nach, f.ab, f.art, f.v, f.max, f.gr[0] ?? null]);
     const grund = f.gr.length ? gruende[f.gr[0]] ?? `Code ${f.gr[0]}` : '';
-    ziel.csv.push([datum, f.l, f.g + ' ' + f.nr, f.von, f.nach, f.ab.slice(0, 2) + ':' + f.ab.slice(2), ['gefahren', 'Teilausfall', 'Ausfall'][f.art], f.v ?? '', f.max ?? '', grund].map(feld).join(';'));
+    if (f.bisZiel) ziel.csv.push([datum, f.l, f.g + ' ' + f.nr, f.von, f.nach, f.ab.slice(0, 2) + ':' + f.ab.slice(2), ['gefahren', 'Teilausfall', 'Ausfall'][f.art], f.v ?? '', f.max ?? '', grund].map(feld).join(';'));
     for (const h of f.halte) {
       const k = h.e + '|' + f.l, s = summe.get(k) ?? [datum, h.e, f.l, 0, 0, 0, 0, 0]; summe.set(k, s);
       s[3]++; if (h.x) s[4]++; if (h.v !== null) { s[5]++; s[6] += h.v; if (h.v >= 6) s[7]++; }

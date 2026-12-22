@@ -48,9 +48,11 @@ def filtere(pfad, ziel):
 os.makedirs(ROH, exist_ok=True)
 p = f"{DATEN}/status-datensatz.json"
 status = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+FASSUNG = 2  # erhöhen, wenn alle Tage neu eingelesen werden sollen
+if status.get("fassung") != FASSUNG: status = {}
 fertig = status.get("dateien", {})
 heute = datetime.now(timezone.utc).date()
-auftrag, nr = {"neu": {}, "zurueck": status.get("zurueck")}, 0
+auftrag, nr = {"fassung": FASSUNG, "neu": {}, "zurueck": status.get("zurueck")}, 0
 
 def bearbeite(tag, merken):
     global nr

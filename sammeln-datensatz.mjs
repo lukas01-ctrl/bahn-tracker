@@ -25,5 +25,5 @@ for (const datei of readdirSync(ROH).filter(d => d.endsWith('.jsonl.gz')).sort()
 // Dateinamen nur so lange merken, wie sie noch abgefragt werden
 const bekannt = Object.entries({ ...status.dateien, ...auftrag.neu }).filter(([p]) => { const [, j, m, t] = p.match(/year=(\d+)\/month=(\d+)\/day=(\d+)/); return Date.now() - Date.UTC(j, m - 1, t) < 6 * 864e5; });
 schreibe(`${DATEN}/abrufe.json`, JSON.stringify(Object.fromEntries(Object.entries(protokoll).sort())).replaceAll('],', '],\n') + '\n');
-schreibe(`${DATEN}/status-datensatz.json`, JSON.stringify({ stand, zurueck: auftrag.zurueck, dateien: Object.fromEntries(bekannt) }, null, 1) + '\n');
+schreibe(`${DATEN}/status-datensatz.json`, JSON.stringify({ fassung: auftrag.fassung, stand, zurueck: auftrag.zurueck, dateien: Object.fromEntries(bekannt) }, null, 1) + '\n');
 console.log(`Fertig: ${antworten} Antworten übernommen, Stand ${stand}, Rückblick bis ${auftrag.zurueck}.`);
