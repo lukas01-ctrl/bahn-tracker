@@ -32,3 +32,14 @@ test('nur Züge der SOB, keine Ersatzbusse', () => {
   assert.deepEqual(['RB 40', 'RB40', '40'].map(n => linie({ category: 'RB', line: { name: n } })), ['RB40', 'RB40', 'RB40']);
 });
 test('Ortszeit über Sommerzeit und Mitternacht', () => { assert.equal(ortszeit(new Date('2026-07-01T22:05:00Z')), '2607020005'); assert.equal(ortszeit(new Date('2026-12-22T12:05:00Z')), '2612221305'); });
+
+import { einspielenXml } from '../lib/kern.mjs';
+const p1 = (i, x, o = '8013D') => `<timetable station='X'><s id="-77-2612221000-${i}"><tl o="${o}" c="RB" n="27100"/>${x}</s></timetable>`, c1 = (i, x) => `<timetable><s id="-77-2612221000-${i}">${x}</s></timetable>`;
+test('Datensatz: Soll, Änderung, Grund, alte Momentaufnahme', () => {
+  const f = new Map(); einspielenXml(f, p1(1, '<dp pt="2612221000" l="RB44" ppth="B|C"/>'), '1', null); einspielenXml(f, p1(2, '<ar pt="2612221020" l="RB44" ppth="A|B"/>'), '3', null);
+  einspielenXml(f, c1(2, '<ar ct="2612221031"><m t="d" c="36" ts="2612221005"/><m t="d" c="43" ts="2612221009"/><m t="f" c="1000" ts="2612221010"/></ar>'), '3', '2612221040');
+  einspielenXml(f, c1(2, '<ar ct="2612221025"/>'), '3', '2612221015');
+  const r = w(f); assert.deepEqual([r.v, r.gr[0], r.von, r.nach, r.l], [11, 43, 'A', 'C', 'RB44']);
+  einspielenXml(f, c1(2, '<ar cs="c"/>'), '3', '2612221050'); assert.equal(w(f).art, 1);
+  const g = new Map(); einspielenXml(g, p1(1, '<dp pt="2612221000" l="S2"/>', '800725'), '1', null); assert.equal(g.size, 0);
+});
