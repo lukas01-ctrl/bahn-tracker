@@ -25,6 +25,8 @@ jobs:
       url: ${{ steps.seite.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Datensatz abrufen
