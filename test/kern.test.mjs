@@ -43,3 +43,8 @@ test('Datensatz: Soll, Änderung, Grund, alte Momentaufnahme', () => {
   einspielenXml(f, c1(2, '<ar cs="c"/>'), '3', '2612221050'); assert.equal(w(f).art, 1);
   const g = new Map(); einspielenXml(g, p1(1, '<dp pt="2612221000" l="S2"/>', '800725'), '1', null); assert.equal(g.size, 0);
 });
+test('Datensatz: nur am Start erfasste Fahrten zählen nicht', () => {
+  const f = new Map(); einspielenXml(f, p1(1, '<dp pt="2612221000" l="RB44" ppth="B|C|D"/>'), '1', null); assert.equal(w(f).bisZiel, false);
+  einspielenXml(f, p1(3, '<ar pt="2612221020" l="RB44" ppth="A|B"/><dp pt="2612221021" l="RB44" ppth="D"/>'), '3', null); assert.equal(w(f).bisZiel, true);
+  assert.equal(w(basis()).bisZiel, true);
+});
