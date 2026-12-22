@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { einspielen, bewerte, ortszeit, linie, istSOB } from '../lib/kern.mjs';
+const N = { 1: 'A', 2: 'B', 3: 'C' }, z = t => `2026-12-22T${t}:00+01:00`;
+const e = (eva, soll, x = {}) => ({ evaNumber: eva, journeyId: 'j', timeSchedule: z(soll), time: z(x.ist ?? soll), timeType: x.ist ? 'REAL' : 'SCHEDULE', cancelled: x.aus, additional: x.zusatz, messages: x.m,
+  journeyInfo: { origin: { evaNumber: '1' }, destination: { evaNumber: '3' }, scheduledStartTime: z('10:00'), headerAdministrationId: '8013D' },
+  transport: { type: 'REGIONAL_TRAIN', category: 'RB', journeyNumber: 27100, line: { name: '44' }, administrationId: '8013D_', ...x.t } });
+const tafel = (art, ...es) => ({ [art]: es, stopPlaces: Object.entries(N).map(([evaNumber, name]) => ({ evaNumber, localizedNames: [{ language: 'deu', name }] })),
+  messages: { risCauseCodes: [{ messageID: 7, code: '36', descriptions: [{ language: 'deu', text: 'Reparatur am Zug' }] }, { messageID: 8, code: '00', descriptions: [] }, { messageID: 9, code: '43', descriptions: [{ language: 'deu', text: 'x' }] }] } });
+const S = '2612221100', D = 'departures', A = 'arrivals';
+const basis = (f = new Map()) => { einspielen(f, tafel(D, e('1', '10:00', { ist: '10:02' }), e('2', '10:11', { ist: '10:15', m: [7] })), D, S); einspielen(f, tafel(A, e('2', '10:10', { ist: '10:14' }), e('3', '10:20', { ist: '10:31', m: [8, 9] })), A, S); return f; };
+const w = (f, s = S) => bewerte([...f.values()][0], N, s);
+
+test('Ankunft und Abfahrt werden zu einem Laufweg, Grund vom letzten Halt', () => {
+  const f = basis(), r = w(f); assert.equal(f.size, 1); assert.equal([...f.values()][0].h.length, 3);
+  assert.deepEqual([r.v, r.max, r.art, r.l, r.von, r.nach, r.ab], [11, 11, 0, 'RB44', 'A', 'C', '1000']); assert.deepEqual(r.gr, [43, 36]);
+});
+test('erneuter Abruf verdoppelt nichts', () => { const f = basis(basis()); assert.equal([...f.values()][0].h.length, 3); });
+test('Teilausfall, Ausfall und Rücknahme', () => {
+  const f = basis(); einspielen(f, tafel(A, e('3', '10:20', { aus: true })), A, S); assert.equal(w(f).art, 1);
+  einspielen(f, tafel(A, e('2', '10:10', { aus: true })), A, S); einspielen(f, tafel(D, e('1', '10:00', { aus: true }), e('2', '10:11', { aus: true })), D, S); assert.equal(w(f).art, 2); assert.equal(w(f).v, null);
+  assert.equal(w(basis(f)).art, 0);
+});
+test('laufende Fahrten und fehlende Echtzeit', () => {
+  assert.equal(w(basis(), '2612221025'), null);
+  const f = new Map(); einspielen(f, tafel(D, e('1', '10:00')), D, S); assert.equal(w(f).v, null);
+});
+test('Zurückgenommener Zusatzhalt ist kein Ausfall', () => { const f = basis(); einspielen(f, tafel(A, e('4', '10:15', { aus: true, zusatz: true })), A, S); assert.equal(w(f).art, 0); });
+test('nur Züge der SOB, keine Ersatzbusse', () => {
+  assert.ok(istSOB(e('1', '10:00'))); assert.ok(!istSOB(e('1', '10:00', { t: { replacementTransport: { realType: 'BUS' } } })));
+  const fremd = e('1', '10:00', { t: { administrationId: '800725' } }); fremd.journeyInfo.headerAdministrationId = '800725'; assert.ok(!istSOB(fremd));
+  assert.deepEqual(['RB 40', 'RB40', '40'].map(n => linie({ category: 'RB', line: { name: n } })), ['RB40', 'RB40', 'RB40']);
+});
+test('Ortszeit über Sommerzeit und Mitternacht', () => { assert.equal(ortszeit(new Date('2026-07-01T22:05:00Z')), '2607020005'); assert.equal(ortszeit(new Date('2026-12-22T12:05:00Z')), '2612221305'); });
