@@ -4,7 +4,8 @@ import { bewerte } from './lib/kern.mjs';
 import { alleTage, ladeTag, json, schreibe, DATEN } from './lib/speicher.mjs';
 const ZIEL = process.env.SITE_ORDNER ?? 'site';
 const namen = json('lib/bahnhoefe.json'), gruende = { ...json('lib/gruende.json'), ...json(`${DATEN}/gruende.json`, {}) };
-const { stand } = json(`${DATEN}/status.json`, { stand: '0001010000' });
+const quelle = process.env.QUELLE === 'openboards' ? 'openboards' : 'datensatz';
+const { stand } = json(`${DATEN}/status${quelle === 'datensatz' ? '-datensatz' : ''}.json`, { stand: '0001010000' });
 rmSync(ZIEL, { recursive: true, force: true }); mkdirSync(ZIEL); cpSync('web', ZIEL, { recursive: true });
 const monate = new Map();
 const feld = s => /[";\n]/.test(s) ? `"${String(s).replaceAll('"', '""')}"` : s;
@@ -30,5 +31,5 @@ for (const m of liste) {
   schreibe(`${ZIEL}/d/${m}.json`, JSON.stringify({ fahrten: d.fahrten, halte: d.halte }));
   schreibe(`${ZIEL}/d/suedostbayernbahn-${m}.csv`, '\ufeff' + d.csv.join('\r\n') + '\r\n');
 }
-schreibe(`${ZIEL}/d/index.json`, JSON.stringify({ stand, monate: liste, namen, gruende, abrufe: json(`${DATEN}/abrufe.json`, {}) }));
+schreibe(`${ZIEL}/d/index.json`, JSON.stringify({ stand, quelle, monate: liste, namen, gruende, abrufe: json(`${DATEN}/abrufe.json`, {}) }));
 console.log(`Website gebaut: ${liste.map(m => `${m} (${monate.get(m).fahrten.length} Fahrten)`).join(', ') || 'noch keine Daten'}`);
