@@ -16,8 +16,9 @@ async function start() {
   if (!idx.monate.length) { $('stand').textContent = 'Noch keine Daten. Nach dem ersten Abruf erscheinen hier die Fahrten.'; return; }
   const s = idx.stand; heute = `20${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4, 6)}`;
   const alt = (Date.now() - new Date(`${heute}T${uhr(s.slice(6))}:00`)) / 36e5;
-  $('stand').innerHTML = `Stand ${tagText(heute)}${heute.slice(0, 4)}, ${uhr(s.slice(6))} Uhr` + (alt > 4 && !window.VORSCHAU ? `. <span class="warn">Seit ${zahl(alt)} Stunden kam kein neuer Abruf.</span>` : '');
+  $('stand').innerHTML = `Stand ${tagText(heute)}${heute.slice(0, 4)}, ${uhr(s.slice(6))} Uhr` + (alt > (idx.quelle === 'datensatz' ? 14 : 4) && !window.VORSCHAU ? `. <span class="warn">Seit ${zahl(alt)} Stunden kam kein neuer Abruf.</span>` : '');
   $('csv').innerHTML = idx.monate.toReversed().map(m => `<li><a href="d/suedostbayernbahn-${m}.csv" download>${new Date(m + '-15').toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</a></li>`).join('');
+  document.querySelectorAll('[data-quelle]').forEach(e => { e.hidden = e.dataset.quelle !== (idx.quelle ?? 'datensatz'); });
   $('inhalt').hidden = false;
   document.querySelector('nav.filter').addEventListener('change', zeichne);
   $('art').addEventListener('change', () => { anzahl = 50; liste(); });
@@ -77,7 +78,7 @@ function verlauf(einTag) {
   });
   $('verlauf').innerHTML = `<svg viewBox="0 0 ${B} ${H}" height="${H}" role="group" aria-label="Säulendiagramm">${s}</svg>`;
   const abrufe = k => idx.abrufe[k.slice(2).replaceAll('-', '')]?.length ?? 0;
-  $('verlauf-tab').innerHTML = tabelle([einTag ? 'Abfahrt' : 'Tag', '#Fahrten', '#pünktlich', '#verspätet', '#ausgefallen', '#teilweise', '#ohne Echtzeit', ...(einTag ? [] : ['#Stunden mit Abruf'])],
+  $('verlauf-tab').innerHTML = tabelle([einTag ? 'Abfahrt' : 'Tag', '#Fahrten', '#pünktlich', '#verspätet', '#ausgefallen', '#teilweise', '#ohne Echtzeit', ...(einTag ? [] : ['#Stunden erfasst'])],
     w.toReversed().map(x => [name(x.k), x.n, x.puenktlich, x.spaet, x.ausfall, x.teil, x.ohne, ...(einTag ? [] : [abrufe(x.k)])]));
 }
 const tabelle = (kopf, zeilen) => `<table><thead><tr>${kopf.map(k => `<th scope="col"${k[0] === '#' ? ' class="zahl"' : ''}>${k.replace(/^#/, '')}</th>`).join('')}</tr></thead><tbody>${zeilen.map(z => `<tr>${z.map((x, i) => `<td class="${kopf[i][0] === '#' ? 'zahl eng' : kopf[i][0] === '!' ? 'eng' : ''}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`.replaceAll('col">!', 'col">');
