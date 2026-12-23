@@ -1,6 +1,6 @@
 {
  "fassung": 2,
- "stand": "2612222223",
+ "stand": "2612230227",
  "zurueck": "2025-11-03",
  "dateien": {
   "raw_data/year=2026/month=12/day=19/date_2026-12-18_hour_23.parquet": 24766670,
@@ -23,6 +23,7 @@
   "raw_data/year=2026/month=12/day=22/date_2026-12-22_hour_13.parquet": 28178950,
   "raw_data/year=2026/month=12/day=22/date_2026-12-22_hour_14_15_16_17_18.parquet": 46207325,
   "raw_data/year=2026/month=12/day=22/date_2026-12-22_hour_19_20_21_22_23.parquet": 42368545,
-  "raw_data/year=2026/month=12/day=22/date_2026-12-23_hour_00.parquet": 26798017
+  "raw_data/year=2026/month=12/day=22/date_2026-12-23_hour_00.parquet": 26798017,
+  "raw_data/year=2026/month=12/day=23/date_2026-12-23_hour_01_02_03_04.parquet": 22623363
  }
 }
