@@ -1,13 +1,8 @@
 {
  "fassung": 2,
- "stand": "2612262216",
+ "stand": "2612270148",
  "zurueck": "2025-11-03",
  "dateien": {
-  "raw_data/year=2026/month=12/day=21/date_2026-12-20_hour_23.parquet": 20270755,
-  "raw_data/year=2026/month=12/day=21/date_2026-12-21_hour_00_01_02_03.parquet": 20200301,
-  "raw_data/year=2026/month=12/day=21/date_2026-12-21_hour_04_05_06_07_08_09_10_11_12_13.parquet": 62950605,
-  "raw_data/year=2026/month=12/day=21/date_2026-12-21_hour_14_15_16_17_18_19_20_21_22_23.parquet": 61581486,
-  "raw_data/year=2026/month=12/day=21/date_2026-12-22_hour_00_01.parquet": 23108057,
   "raw_data/year=2026/month=12/day=22/date_2026-12-22_hour_02_03_04_05_06_07_08_09_10.parquet": 43592586,
   "raw_data/year=2026/month=12/day=22/date_2026-12-22_hour_11_12.parquet": 26984173,
   "raw_data/year=2026/month=12/day=22/date_2026-12-22_hour_13.parquet": 28178950,
@@ -40,6 +35,7 @@
   "raw_data/year=2026/month=12/day=26/date_2026-12-26_hour_13_14_15_16_17_18.parquet": 40328643,
   "raw_data/year=2026/month=12/day=26/date_2026-12-26_hour_19_20_21_22.parquet": 31058870,
   "raw_data/year=2026/month=12/day=26/date_2026-12-26_hour_23.parquet": 19844992,
-  "raw_data/year=2026/month=12/day=26/date_2026-12-27_hour_00.parquet": 19386605
+  "raw_data/year=2026/month=12/day=26/date_2026-12-27_hour_00.parquet": 19386605,
+  "raw_data/year=2026/month=12/day=27/date_2026-12-27_hour_01_02_03.parquet": 17808448
  }
 }
